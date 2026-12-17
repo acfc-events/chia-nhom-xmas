@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Màn hình LED · Chia Nhóm 🎄</title>
+<link rel="stylesheet" href="css/theme.css">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+  body { height: 100vh; overflow: hidden; }
+  .view { position: fixed; inset: 0; z-index: 1; }
+
+  /* ---------- PHÒNG CHỜ ---------- */
+  #lobby { display: grid; grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); gap: 3vw; padding: 4vh 4vw; }
+  .qrCard { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3vh 2vw; text-align: center; }
+  .qrCard .k { font-family: var(--f-script); font-size: clamp(28px, 3.6vw, 64px); color: var(--red); line-height: 1; }
+  #qr { width: min(30vw, 58vh); aspect-ratio: 1; margin: 2.4vh 0; }
+  #qr svg { width: 100%; height: 100%; display: block; }
+  #joinUrl { font-size: clamp(14px, 1.15vw, 22px); color: var(--ink); word-break: break-all; opacity: .8; }
+  .right { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .right .sub { font-size: clamp(16px, 1.4vw, 26px); opacity: .85; }
+  .right h1 { font-family: var(--f-title); font-weight: 400; font-size: clamp(40px, 5vw, 96px); line-height: 1.05; color: #FFF6E3; text-shadow: 0 4px 0 rgba(0,0,0,.18); }
+  .countRow { display: flex; align-items: baseline; gap: 1vw; margin: 1.5vh 0 1.2vh; }
+  #count { font-family: var(--f-title); font-size: clamp(60px, 8vw, 150px); color: var(--gold); line-height: 1; transition: transform .2s; }
+  #count.pop { transform: scale(1.12); }
+  .countRow span { font-size: clamp(18px, 1.8vw, 34px); }
+  #names {
+    flex: 1; min-height: 0; overflow: hidden; display: flex; flex-wrap: wrap; align-content: flex-start; gap: .55em;
+    font-size: var(--chip, 20px); padding: 1vh 0;
+    -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent);
+  }
+  .chip { background: rgba(251,244,232,.12); border: 1px solid rgba(251,244,232,.25); border-radius: 999px; padding: .15em .7em; white-space: nowrap; }
+  .chip.new { animation: pop .6s ease-out; background: rgba(233,196,106,.35); }
+  @keyframes pop { 0% { transform: scale(.4); opacity: 0 } 70% { transform: scale(1.12) } 100% { transform: none; opacity: 1 } }
+  .admin .chip { cursor: pointer; }
+  .admin .chip:hover { background: rgba(224,36,58,.6); }
+  .groupsRow { display: flex; flex-wrap: wrap; gap: .5vw; margin: 1.2vh 0 2vh; }
+  .gpill { display: flex; align-items: center; gap: .4em; padding: .25em .8em; border-radius: 999px; font-size: clamp(14px, 1.15vw, 22px); }
+  #startBtn { align-self: flex-start; font-size: clamp(20px, 1.9vw, 36px); padding: .55em 1.4em; }
+  .note { font-size: clamp(13px, 1vw, 18px); opacity: .75; margin-top: 1vh; }
+
+  /* ---------- PLINKO ---------- */
+  #play canvas { width: 100%; height: 100%; display: block; }
+  #playTitle { position: absolute; top: 3vh; left: 0; right: 0; text-align: center; font-family: var(--f-title); font-size: clamp(28px, 3.4vw, 64px); color: #FFF6E3; pointer-events: none; text-shadow: 0 3px 0 rgba(0,0,0,.2); }
+
+  /* ---------- KẾT QUẢ ---------- */
+  #result { padding: 3vh 2.5vw; display: flex; flex-direction: column; }
+  #result h1 { font-family: var(--f-title); font-weight: 400; text-align: center; font-size: clamp(30px, 3.4vw, 64px); color: #FFF6E3; margin-bottom: 2vh; }
+  #cols { flex: 1; min-height: 0; display: grid; gap: 1vw; }
+  .col { background: var(--cream); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; animation: rise .6s ease-out backwards; }
+  @keyframes rise { from { transform: translateY(30px); opacity: 0 } }
+  .col .hd { padding: 1.2vh .8vw; }
+  .col .hd b { display: block; font-family: var(--f-title); font-weight: 400; font-size: var(--hf, 26px); line-height: 1.1; }
+  .col .hd small { font-size: calc(var(--hf, 26px) * .62); opacity: .9; }
+  .col ol { list-style: none; padding: .8vh .8vw; color: var(--ink); font-size: var(--nf, 18px); line-height: 1.32; overflow: hidden; }
+  .col li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---------- BẢNG ĐIỀU KHIỂN ---------- */
+  #gear { position: fixed; top: 14px; right: 14px; z-index: 30; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(0,0,0,.18); color: #fff; font-size: 22px; opacity: .35; transition: opacity .2s; }
+  #gear:hover { opacity: 1; }
+  #panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 92vw); z-index: 40; overflow-y: auto; padding: 22px; color: var(--ink); border-radius: 22px 0 0 22px; transform: translateX(105%); transition: transform .25s; }
+  #panel.open { transform: none; }
+  #panel h3 { font-family: var(--f-script); font-size: 30px; color: var(--red); margin: 14px 0 6px; }
+  #panel p, #panel label { font-size: 16px; }
+  #panel .row { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+  #panel input[type=text], #panel input[type=number] { font-family: var(--f-body); font-size: 16px; padding: 7px 10px; border: 1.5px solid #E2CBA6; border-radius: 10px; background: #FFFDF8; min-width: 0; }
+  #panel input[type=color] { width: 40px; height: 36px; border: 0; background: none; padding: 0; }
+  #panel .gname { flex: 1.3; } #panel .gcol { flex: 1; }
+  #panel .btn { font-size: 16px; padding: 10px 18px; }
+  #panel .act { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  #panel .warn { background: #F3D4D4; color: #7A1628; box-shadow: 0 4px 0 #C9A0A0; }
+  #panel hr { border: 0; border-top: 1px dashed #D9BF95; margin: 16px 0; }
+  #authBox { font-size: 16px; }
+  .close { position: absolute; top: 14px; right: 16px; border: 0; background: none; font-size: 26px; color: var(--red); }
+  #toast { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 60; background: var(--cream); color: var(--red-ink); padding: 10px 20px; border-radius: 999px; font-size: 18px; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+</style>
+</head>
+<body>
+
+<section id="lobby" class="view">
+  <div class="qrCard paper">
+    <div class="tape"></div>
+    <div class="k">Quét mã để tham gia</div>
+    <div id="qr"></div>
+    <div id="joinUrl"></div>
+  </div>
+  <div class="right">
+    <div class="sub" id="sub"></div>
+    <h1 id="title"></h1>
+    <div class="countRow"><div id="count">0</div><span>người đã vào phòng chờ</span></div>
+    <div class="groupsRow" id="gRow"></div>
+    <div id="names"></div>
+    <button class="btn" id="startBtn">🎄 Bắt đầu chia nhóm</button>
+    <div class="note" id="startNote"></div>
+  </div>
+</section>
+
+<section id="play" class="view hidden">
+  <canvas id="cv"></canvas>
+  <div id="playTitle">Đang chia nhóm…</div>
+</section>
+
+<section id="result" class="view hidden">
+  <h1>🎄 Kết quả chia nhóm 🎄</h1>
+  <div id="cols"></div>
+</section>
+
+<button id="gear" title="Bảng điều khiển (phím S)">⚙</button>
+<aside id="panel" class="paper">
+  <button class="close" id="pClose">×</button>
+  <h3>Bảng điều khiển</h3>
+  <div id="authBox"></div>
+  <hr>
+  <h3>Các nhóm</h3>
+  <div class="row"><label>Số nhóm</label><input type="number" id="gCount" min="2" max="12" style="width:80px"></div>
+  <div id="gEdit"></div>
+  <div class="act"><button class="btn" id="saveG">Lưu nhóm</button></div>
+  <hr>
+  <h3>Điều khiển</h3>
+  <div class="act">
+    <button class="btn" id="replay">Xem lại hiệu ứng</button>
+    <button class="btn" id="regroup">Chia lại (giữ người chơi)</button>
+    <button class="btn warn" id="reset">Xoá hết, mở ván mới</button>
+  </div>
+  <div class="row" style="margin-top:12px"><label><input type="checkbox" id="snd" checked> Âm thanh khi chạy hiệu ứng</label></div>
+  <div class="act" id="demoBox"></div>
+  <p style="margin-top:14px;opacity:.75">Phím tắt: <b>S</b> mở/đóng bảng này · <b>F</b> toàn màn hình · <b>Enter</b> bắt đầu.<br>Bấm vào tên trong phòng chờ để xoá người nhập sai.</p>
+</aside>
+<div id="toast" class="hidden"></div>
+
+<script src="config.js"></script>
+<script type="module">
+import { store, IS_DEMO } from './js/store.js';
+import { makeSnow, textOn, shuffle, el } from './js/util.js';
+import { runPlinko } from './js/plinko.js';
+
+const C = window.APP_CONFIG;
+const $ = id => document.getElementById(id);
+makeSnow(26);
+$('title').textContent = C.title;
+$('sub').textContent = C.subtitle;
+if (IS_DEMO) document.body.insertAdjacentHTML('beforeend', '<div class="demo-flag">DEMO – chưa nối Firebase</div>');
+
+// ---------- QR
+const joinUrl = new URL('index.html' + (IS_DEMO ? '?demo' : ''), location.href).href;
+const q = qrcode(0, 'M'); q.addData(joinUrl); q.make();
+$('qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+$('qr').querySelector('svg').querySelectorAll('path,rect').forEach(n => { if (n.getAttribute('fill') === '#000000') n.setAttribute('fill', '#5A0E1C'); });
+$('joinUrl').textContent = joinUrl.replace(/^https?:\/\//, '');
+
+// ---------- trạng thái
+let event = null, players = [], isAdmin = false, animating = false, seen = new Set(), firstLoad = true;
+
+function toast(msg, ms = 2600) { const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hidden'), ms); }
+function showView(v) { ['lobby', 'play', 'result'].forEach(x => $(x).classList.toggle('hidden', x !== v)); }
+const groups = () => (event && event.groups && event.groups.length) ? event.groups : C.defaultGroups;
+
+function renderLobby() {
+  const n = players.length;
+  if ($('count').textContent !== String(n)) { $('count').textContent = n; $('count').classList.add('pop'); setTimeout(() => $('count').classList.remove('pop'), 200); }
+  // cỡ chữ tên tự nhỏ lại khi đông người
+  const fs = n < 40 ? 26 : n < 90 ? 21 : n < 150 ? 17 : n < 220 ? 14.5 : 12.5;
+  $('names').style.setProperty('--chip', `clamp(11px, ${fs / 19.2}vw, ${fs * 1.6}px)`);
+  const box = $('names');
+  const sorted = players.slice().sort((a, b) => ts(b.createdAt) - ts(a.createdAt));
+  box.replaceChildren(...sorted.map(p => {
+    const c = el('span', 'chip', p.name);
+    if (!firstLoad && !seen.has(p.id)) c.classList.add('new');
+    c.title = p.dept || '';
+    c.onclick = () => { if (isAdmin && confirm(`Xoá "${p.name}" khỏi phòng chờ?`)) store.deletePlayer(p.id).catch(err => toast('Lỗi: ' + err.message)); };
+    return c;
+  }));
+  players.forEach(p => seen.add(p.id));
+  firstLoad = false;
+  $('gRow').replaceChildren(...groups().map(g => {
+    const d = el('span', 'gpill', g.name); d.style.background = g.color; d.style.color = textOn(g.color); return d;
+  }));
+  const st = event ? event.status : 'none';
+  $('startBtn').disabled = !isAdmin || n === 0 || st !== 'waiting';
+  $('startNote').textContent = !isAdmin ? 'Đăng nhập trong ⚙ để điều khiển.' : n === 0 ? 'Đang chờ mọi người quét mã…' : '';
+}
+const ts = v => v ? (typeof v === 'number' ? v : (v.toMillis ? v.toMillis() : 0)) : Date.now() + 1e9;
+
+function renderResult() {
+  const gs = groups(), G = gs.length;
+  const lists = gs.map(() => []);
+  players.forEach(p => { if (p.group != null && lists[p.group]) lists[p.group].push(p); });
+  lists.forEach(l => l.sort((a, b) => a.name.localeCompare(b.name, 'vi')));
+  const maxN = Math.max(1, ...lists.map(l => l.length));
+  const cols = $('cols');
+  cols.style.gridTemplateColumns = `repeat(${G}, minmax(0, 1fr))`;
+  const availH = cols.clientHeight || window.innerHeight * 0.8;
+  const colW = (cols.clientWidth || window.innerWidth * 0.95) / G;
+  const hf = Math.max(14, Math.min(34, colW / 8));
+  let nf = Math.max(9, Math.min(26, (availH - hf * 3.2) / (maxN * 1.36)));
+  // thu nhỏ chữ để tên dài nhất vẫn hiện đủ, không bị "..."
+  const mc = document.createElement('canvas').getContext('2d');
+  mc.font = `100px 'Patrick Hand', sans-serif`;
+  const longest = Math.max(1, ...players.map(p => mc.measureText(p.name).width / 100));
+  nf = Math.max(9, Math.min(nf, (colW - 1 * window.innerWidth / 100 - 1.6 * window.innerWidth / 100 - 6) / longest));
+  cols.style.setProperty('--hf', hf + 'px'); cols.style.setProperty('--nf', nf + 'px');
+  cols.replaceChildren(...gs.map((g, k) => {
+    const c = el('div', 'col'); c.style.animationDelay = (k * 0.08) + 's';
+    const hd = el('div', 'hd'); hd.style.background = g.color; hd.style.color = textOn(g.color);
+    hd.append(el('b', null, g.name), el('small', null, `Cờ ${g.colorName} · ${lists[k].length} người`));
+    const ol = el('ol'); lists[k].forEach(p => ol.append(el('li', null, p.name)));
+    c.append(hd, ol); return c;
+  }));
+}
+
+function render() {
+  if (animating) return;
+  const st = event ? event.status : 'none';
+  if (st === 'reveal' || st === 'running') {
+    showView('result'); renderResult();
+    if (st === 'running' && isAdmin) store.reveal().catch(() => {});
+  } else { showView('lobby'); renderLobby(); }
+}
+
+// ---------- chia nhóm: cân bằng số người + rải đều phòng ban
+function assign(list, G) {
+  const byDept = {};
+  shuffle(list.slice()).forEach(p => { const k = (p.dept || '').trim().toLowerCase(); (byDept[k] = byDept[k] || []).push(p); });
+  const ordered = shuffle(Object.values(byDept)).flat();
+  const perm = shuffle([...Array(G).keys()]);
+  return ordered.map((p, i) => ({ id: p.id, name: p.name, group: perm[i % G] }));
+}
+
+async function start() {
+  if (!isAdmin || animating || !event || event.status !== 'waiting' || !players.length) return;
+  const gs = groups();
+  const a = assign(players, gs.length);
+  $('startBtn').disabled = true;
+  animating = true; // chặn render() trong lúc ghi dữ liệu
+  try { await store.draw(a.map(x => ({ id: x.id, group: x.group })), gs); }
+  catch (err) { console.error(err); toast('Không ghi được kết quả: ' + err.message, 5000); animating = false; render(); return; }
+  await play(a, gs);
+  try { await store.reveal(); } catch (err) { toast('Lỗi khi công bố: ' + err.message, 5000); }
+  render();
+}
+
+async function play(list, gs) {
+  animating = true;
+  showView('play');
+  await document.fonts.ready;
+  await new Promise(r => requestAnimationFrame(r));
+  await runPlinko($('cv'), list, gs, { duration: C.animationMs || 10000, sound: $('snd').checked });
+  await new Promise(r => setTimeout(r, 900));
+  animating = false;
+}
+
+$('startBtn').onclick = start;
+
+// ---------- bảng điều khiển
+const panel = $('panel');
+const togglePanel = () => { panel.classList.toggle('open'); if (panel.classList.contains('open')) fillGroupEditor(); };
+$('gear').onclick = togglePanel; $('pClose').onclick = togglePanel;
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input')) return;
+  if (e.key === 's' || e.key === 'S') togglePanel();
+  if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
+  if (e.key === 'Enter' && !panel.classList.contains('open')) start();
+});
+
+let draft = null;
+function fillGroupEditor() {
+  draft = groups().map(g => ({ ...g }));
+  $('gCount').value = draft.length;
+  drawEditor();
+}
+function drawEditor() {
+  $('gEdit').replaceChildren(...draft.map((g, i) => {
+    const r = el('div', 'row');
+    const n = el('input', 'gname'); n.type = 'text'; n.value = g.name; n.placeholder = 'Tên nhóm'; n.oninput = () => g.name = n.value;
+    const cn = el('input', 'gcol'); cn.type = 'text'; cn.value = g.colorName; cn.placeholder = 'Màu cờ'; cn.oninput = () => g.colorName = cn.value;
+    const cc = el('input'); cc.type = 'color'; cc.value = g.color; cc.oninput = () => g.color = cc.value;
+    r.append(cc, n, cn); return r;
+  }));
+}
+$('gCount').onchange = () => {
+  const n = Math.max(2, Math.min(12, parseInt($('gCount').value) || 8));
+  $('gCount').value = n;
+  const pool = C.defaultGroups;
+  while (draft.length < n) { const b = pool[draft.length % pool.length]; draft.push({ name: 'Nhóm ' + (draft.length + 1), colorName: b.colorName, color: b.color }); }
+  draft.length = n;
+  drawEditor();
+};
+$('saveG').onclick = async () => {
+  if (!isAdmin) return toast('Bạn cần đăng nhập trước.');
+  if (event && event.status !== 'waiting') return toast('Chỉ đổi nhóm được khi đang ở phòng chờ.');
+  const clean = draft.map((g, i) => ({ name: (g.name || 'Nhóm ' + (i + 1)).trim(), colorName: (g.colorName || '').trim() || 'màu ' + (i + 1), color: g.color }));
+  try { await store.saveGroups(clean); toast('Đã lưu ' + clean.length + ' nhóm ✓'); } catch (err) { toast('Lỗi: ' + err.message); }
+};
+$('replay').onclick = async () => {
+  const done = players.filter(p => p.group != null);
+  if (!done.length) return toast('Chưa có kết quả để xem lại.');
+  panel.classList.remove('open');
+  await play(done, groups()); render();
+};
+$('regroup').onclick = async () => {
+  if (!isAdmin) return;
+  if (!confirm('Đưa mọi người về phòng chờ để chia lại? (giữ nguyên danh sách)')) return;
+  try { await store.regroup(); toast('Đã về phòng chờ'); } catch (err) { toast('Lỗi: ' + err.message); }
+};
+$('reset').onclick = async () => {
+  if (!isAdmin) return;
+  if (!confirm('XOÁ TOÀN BỘ người chơi và mở ván mới? Không hoàn tác được.')) return;
+  try { await store.resetAll(); seen.clear(); firstLoad = true; toast('Đã mở ván mới'); } catch (err) { toast('Lỗi: ' + err.message); }
+};
+if (IS_DEMO) {
+  const b = el('button', 'btn', '+ Thêm 200 người ảo'); b.onclick = () => store.addFake(200);
+  const b2 = el('button', 'btn', '+ 10 người'); b2.onclick = () => store.addFake(10);
+  $('demoBox').append(b, b2);
+}
+
+function renderAuth(user) {
+  const box = $('authBox'); box.replaceChildren();
+  const admins = (C.adminEmails || []).map(e => e.toLowerCase());
+  isAdmin = IS_DEMO || (!!user && admins.includes((user.email || '').toLowerCase()));
+  document.body.classList.toggle('admin', isAdmin);
+  if (IS_DEMO) { box.append(el('p', null, 'Chế độ DEMO: dữ liệu chỉ nằm trên máy này. Mở thêm tab index.html?demo để giả làm điện thoại.')); }
+  else if (!user) { const b = el('button', 'btn', 'Đăng nhập Google'); b.onclick = () => store.signIn().catch(err => toast('Lỗi đăng nhập: ' + err.message, 5000)); box.append(b); }
+  else {
+    box.append(el('p', null, (isAdmin ? '✅ Quản trị: ' : '⛔ Không có quyền: ') + user.email));
+    const o = el('button', 'btn-ghost', 'Đăng xuất'); o.style.color = 'var(--red)'; o.style.borderColor = 'var(--red)'; o.style.marginTop = '8px';
+    o.onclick = () => store.signOut(); box.append(o);
+  }
+  if (isAdmin) store.initEvent(C.defaultGroups).catch(err => toast('Lỗi tạo sự kiện: ' + err.message, 5000));
+  render();
+}
+
+store.onAuth(renderAuth);
+store.onEvent(ev => { event = ev; render(); });
+store.onPlayers(list => { players = list; render(); });
+window.addEventListener('resize', () => { if (!$('result').classList.contains('hidden')) renderResult(); });
+</script>
+</body>
+</html>

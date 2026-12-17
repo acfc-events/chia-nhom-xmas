@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#89192D">
+<title>Chia Nhóm Giáng Sinh 🎄</title>
+<link rel="stylesheet" href="css/theme.css">
+<style>
+  body { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; }
+  header { position: relative; z-index: 1; text-align: center; padding: 28px 20px 8px; }
+  header .sub { font-size: 15px; opacity: .85; letter-spacing: .3px; }
+  header h1 {
+    font-family: var(--f-title); font-weight: 400; font-size: clamp(30px, 9vw, 44px); line-height: 1.1;
+    color: #FFF6E3; text-shadow: 0 3px 0 rgba(0,0,0,.18); margin-top: 6px;
+  }
+  main { position: relative; z-index: 1; width: 100%; max-width: 440px; padding: 16px 20px 40px; flex: 1; display: flex; flex-direction: column; }
+  .card { position: relative; padding: 30px 22px 26px; }
+  .card h2 { font-family: var(--f-script); font-size: 34px; line-height: 1.1; color: var(--red); margin-bottom: 6px; }
+  .card p { font-size: 19px; line-height: 1.45; color: var(--ink); }
+  label { display: block; font-size: 17px; margin: 18px 0 6px; color: var(--red-ink); }
+  input, select {
+    width: 100%; font-family: var(--f-body); font-size: 20px; padding: 13px 15px; border-radius: 14px;
+    border: 1.5px solid #E2CBA6; background: #FFFDF8; color: var(--ink); outline: none; -webkit-appearance: none; appearance: none;
+  }
+  input:focus, select:focus { border-color: var(--gold-deep); box-shadow: 0 0 0 3px rgba(233,196,106,.35); }
+  .card .btn { width: 100%; margin-top: 24px; font-size: 22px; }
+  .err { color: #C0182E; font-size: 16px; margin-top: 10px; min-height: 20px; }
+  .center { text-align: center; }
+
+  /* phòng chờ */
+  .ornament { width: 110px; height: 130px; margin: 4px auto 14px; transform-origin: 50% 0; animation: swing 2.6s ease-in-out infinite; }
+  @keyframes swing { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+  .hello { font-family: var(--f-script); font-size: 34px; color: var(--red); }
+  .tip { margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: #F7E9CC; font-size: 17px; color: var(--red-ink); }
+
+  /* đang chia */
+  .spin { display: flex; justify-content: center; gap: 12px; margin: 10px 0 18px; }
+  .spin span { width: 22px; height: 22px; border-radius: 50%; animation: bob 0.9s ease-in-out infinite; }
+  .spin span:nth-child(2) { animation-delay: .15s } .spin span:nth-child(3) { animation-delay: .3s } .spin span:nth-child(4) { animation-delay: .45s }
+  @keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-16px) } }
+  .bar { height: 10px; border-radius: 99px; background: #EBD9B8; overflow: hidden; margin-top: 18px; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--red)); border-radius: 99px; }
+
+  /* kết quả: cả màn hình đổi màu */
+  #reveal {
+    position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 30px 24px; gap: 10px;
+  }
+  #reveal.show { animation: flash .9s ease-out; }
+  @keyframes flash { 0% { filter: brightness(2.2) saturate(.4); transform: scale(1.06); } 100% { filter: none; transform: none; } }
+  #reveal .lbl { font-size: 22px; opacity: .9; }
+  #reveal .gname { font-family: var(--f-title); font-size: clamp(44px, 15vw, 76px); line-height: 1.05; }
+  #reveal .flag {
+    margin-top: 18px; padding: 14px 22px; border-radius: 18px; font-size: 22px;
+    background: rgba(255,255,255,.92); color: #3A1218; box-shadow: 0 10px 30px rgba(0,0,0,.2);
+  }
+  #reveal .flag b { font-size: 26px; }
+  #reveal .who { position: absolute; bottom: calc(24px + env(safe-area-inset-bottom)); font-size: 18px; opacity: .85; }
+  #reveal .hint { font-size: 17px; opacity: .85; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="sub" id="sub"></div>
+  <h1 id="title">Chia Nhóm Giáng Sinh</h1>
+</header>
+<main>
+  <div class="card paper center" id="vLoading"><p>Đang tải… 🎄</p></div>
+
+  <div class="card paper hidden" id="vClosed">
+    <div class="tape"></div>
+    <h2 class="center" id="closedTitle">Phòng chờ chưa mở</h2>
+    <p class="center" id="closedText">Bạn đợi MC mở phòng rồi quét lại mã QR nhé.</p>
+  </div>
+
+  <form class="card paper hidden" id="vForm" autocomplete="off">
+    <div class="tape"></div>
+    <h2>Điền thông tin nhé!</h2>
+    <p>Điền xong là bạn vào phòng chờ. Khi MC bấm nút, bạn sẽ biết mình ở nhóm nào.</p>
+    <label for="fName">Họ và tên</label>
+    <input id="fName" maxlength="50" placeholder="VD: Nguyễn Thị Mai" required>
+    <label for="fDept">Phòng ban</label>
+    <div id="deptBox"></div>
+    <div class="err" id="fErr"></div>
+    <button class="btn" type="submit" id="fBtn">Vào phòng chờ 🎄</button>
+  </form>
+
+  <div class="card paper center hidden" id="vWait">
+    <div class="tape"></div>
+    <svg class="ornament" viewBox="0 0 110 130" aria-hidden="true">
+      <line x1="55" y1="0" x2="55" y2="22" stroke="#E9C46A" stroke-width="2"/>
+      <rect x="45" y="20" width="20" height="12" rx="3" fill="#C9973A"/>
+      <circle cx="55" cy="78" r="46" fill="#89192D"/>
+      <path d="M14 70 Q55 86 96 70" stroke="#E9C46A" stroke-width="5" fill="none"/>
+      <path d="M12 86 Q55 102 98 86" stroke="#F6D58A" stroke-width="3" fill="none" stroke-dasharray="2 7" stroke-linecap="round"/>
+      <circle cx="38" cy="58" r="8" fill="rgba(255,255,255,.35)"/>
+    </svg>
+    <div class="hello" id="wHello">Xin chào!</div>
+    <p>Bạn đã vào <b>phòng chờ</b> rồi. Giữ màn hình điện thoại sáng và nhìn lên màn hình LED nhé.</p>
+    <div class="tip">📱 Đừng tắt trang này. Khi MC bấm nút, điện thoại sẽ báo nhóm của bạn.</div>
+  </div>
+
+  <div class="card paper center hidden" id="vRun">
+    <div class="tape"></div>
+    <h2>Đang chia nhóm…</h2>
+    <div class="spin" id="spin"></div>
+    <p>Nhìn lên màn hình LED nào 👀</p>
+    <div class="bar"><i id="runBar"></i></div>
+  </div>
+
+  <div class="card paper center hidden" id="vNoGroup">
+    <div class="tape"></div>
+    <h2>Ối, bạn chưa có nhóm</h2>
+    <p>Có thể bạn vào phòng chờ hơi trễ. Bạn ra gặp MC để được xếp nhóm nhé.</p>
+  </div>
+</main>
+
+<div id="reveal" class="hidden">
+  <div class="lbl">Bạn thuộc nhóm</div>
+  <div class="gname" id="rName"></div>
+  <div class="flag">Đi tìm lá cờ màu <b id="rColor"></b> 🚩</div>
+  <div class="hint">Giơ điện thoại lên để đồng đội thấy bạn!</div>
+  <div class="who" id="rWho"></div>
+</div>
+
+<script src="config.js"></script>
+<script type="module">
+import { store, IS_DEMO, EID } from './js/store.js';
+import { makeSnow, textOn } from './js/util.js';
+
+const C = window.APP_CONFIG;
+const $ = id => document.getElementById(id);
+makeSnow(16);
+$('title').textContent = C.title;
+$('sub').textContent = C.subtitle;
+if (IS_DEMO) document.body.insertAdjacentHTML('beforeend', '<div class="demo-flag">DEMO</div>');
+
+// ô phòng ban
+const deptBox = $('deptBox');
+if (C.departments && C.departments.length) {
+  const s = document.createElement('select'); s.id = 'fDept'; s.required = true;
+  s.innerHTML = '<option value="" disabled selected>Chọn phòng ban</option>';
+  C.departments.forEach(d => { const o = document.createElement('option'); o.value = o.textContent = d; s.appendChild(o); });
+  deptBox.appendChild(s);
+} else {
+  const i = document.createElement('input'); i.id = 'fDept'; i.maxLength = 50; i.required = true; i.placeholder = 'VD: Training';
+  deptBox.appendChild(i);
+}
+
+// màu chấm nhảy
+['#E0243A', '#1FA34A', '#F5C211', '#2F7FE8'].forEach(c => { const s = document.createElement('span'); s.style.background = c; $('spin').appendChild(s); });
+
+const PID_KEY = 'cn_pid_' + EID;
+let event, player, unsubPlayer = null, playerLoaded = false;
+
+function show(id) {
+  ['vLoading', 'vClosed', 'vForm', 'vWait', 'vRun', 'vNoGroup'].forEach(v => $(v).classList.toggle('hidden', v !== id));
+  if (id !== 'reveal') $('reveal').classList.add('hidden');
+}
+
+function watchPlayer(id) {
+  if (unsubPlayer) unsubPlayer();
+  playerLoaded = false;
+  unsubPlayer = store.onPlayer(id, p => {
+    playerLoaded = true;
+    player = p;
+    if (!p) { localStorage.removeItem(PID_KEY); }
+    render();
+  });
+}
+
+let runTimer = null, lastState = '';
+function render() {
+  if (event === undefined) return show('vLoading');
+  const pid = localStorage.getItem(PID_KEY);
+  if (pid && !playerLoaded) return show('vLoading');
+
+  if (!event || event.status === 'closed') {
+    $('closedTitle').textContent = 'Phòng chờ chưa mở';
+    $('closedText').textContent = 'Bạn đợi MC mở phòng rồi tải lại trang nhé.';
+    return show('vClosed');
+  }
+  if (!player) {
+    if (event.status === 'waiting') return show('vForm');
+    $('closedTitle').textContent = 'Đã chia nhóm xong rồi';
+    $('closedText').textContent = 'Bạn ra gặp MC để được xếp nhóm nhé.';
+    return show('vClosed');
+  }
+
+  const state = event.status;
+  if (state === 'waiting') {
+    $('wHello').textContent = 'Xin chào, ' + player.name.trim().split(/\s+/).pop() + '!';
+    keepAwake();
+    show('vWait');
+  } else if (state === 'running') {
+    show('vRun');
+    if (lastState !== 'running') startBar();
+  } else if (state === 'reveal') {
+    const g = (event.groups || [])[player.group];
+    if (player.group == null || !g) { show('vNoGroup'); }
+    else showReveal(g, lastState !== 'reveal');
+  }
+  lastState = state;
+}
+
+function startBar() {
+  const bar = $('runBar'), dur = C.animationMs || 10000, t0 = performance.now();
+  cancelAnimationFrame(runTimer);
+  const tick = () => {
+    const p = Math.min(1, (performance.now() - t0) / dur);
+    bar.style.width = (p * 100) + '%';
+    if (p < 1) runTimer = requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+function showReveal(g, fresh) {
+  show('none');
+  const r = $('reveal');
+  r.classList.remove('hidden');
+  r.style.background = g.color;
+  r.style.color = textOn(g.color);
+  $('rName').textContent = g.name;
+  $('rColor').textContent = (g.colorName || '').toUpperCase();
+  $('rColor').style.color = g.color;
+  $('rWho').textContent = player.name;
+  document.querySelector('meta[name=theme-color]').content = g.color;
+  if (fresh) {
+    r.classList.remove('show'); void r.offsetWidth; r.classList.add('show');
+    if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 400]);
+  }
+}
+
+// giữ màn hình sáng khi đang chờ (Android Chrome, iOS 16.4+)
+let wakeLock = null;
+async function keepAwake() {
+  try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } } catch {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+
+$('vForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('fName').value.replace(/\s+/g, ' ').trim();
+  const dept = $('fDept').value.replace(/\s+/g, ' ').trim();
+  $('fErr').textContent = '';
+  if (name.length < 2) { $('fErr').textContent = 'Bạn nhập họ tên đầy đủ giúp mình nhé.'; return; }
+  if (!dept) { $('fErr').textContent = 'Bạn chọn/nhập phòng ban nhé.'; return; }
+  $('fBtn').disabled = true; $('fBtn').textContent = 'Đang vào…';
+  try {
+    const id = await store.join(name, dept);
+    localStorage.setItem(PID_KEY, id);
+    watchPlayer(id);
+  } catch (err) {
+    console.error(err);
+    $('fErr').textContent = 'Chưa vào được. Có thể phòng chờ đã đóng hoặc mạng yếu – thử lại nhé.';
+  } finally {
+    $('fBtn').disabled = false; $('fBtn').textContent = 'Vào phòng chờ 🎄';
+  }
+});
+
+store.onEvent(ev => { event = ev; render(); });
+const saved = localStorage.getItem(PID_KEY);
+if (saved) watchPlayer(saved);
+</script>
+</body>
+</html>

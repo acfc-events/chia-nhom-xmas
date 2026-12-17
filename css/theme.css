@@ -1,0 +1,69 @@
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Patrick+Hand&family=Yeseva+One&display=swap&subset=vietnamese');
+
+:root {
+  --red: #89192D;
+  --red-deep: #6A1022;
+  --red-ink: #7A1628;
+  --cream: #FBF4E8;
+  --cream-2: #F3E6D0;
+  --gold: #E9C46A;
+  --gold-deep: #C9973A;
+  --ink: #4A2A2A;
+  --f-title: 'Yeseva One', Georgia, serif;
+  --f-script: 'Dancing Script', cursive;
+  --f-body: 'Patrick Hand', 'Segoe UI', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: var(--f-body);
+  color: var(--cream);
+  background: radial-gradient(120% 80% at 50% 0%, #A3243B 0%, var(--red) 45%, var(--red-deep) 100%) fixed;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+button { font-family: inherit; cursor: pointer; }
+.hidden { display: none !important; }
+
+/* tuyết rơi nhẹ bằng CSS (không tốn CPU) */
+.snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.snow i {
+  position: absolute; top: -20px; color: rgba(255,255,255,.75); font-style: normal;
+  animation: fall linear infinite; will-change: transform;
+}
+@keyframes fall { to { transform: translate3d(var(--dx, 20px), 110vh, 0) rotate(240deg); } }
+
+.paper {
+  background: var(--cream);
+  color: var(--red-ink);
+  border-radius: 22px;
+  box-shadow: 0 18px 40px rgba(40, 0, 10, .35);
+  background-image: radial-gradient(rgba(137,25,45,.06) 1px, transparent 1px);
+  background-size: 10px 10px;
+}
+.tape {
+  position: absolute; top: -14px; left: 50%; width: 120px; height: 28px; transform: translateX(-50%) rotate(-4deg);
+  background: repeating-linear-gradient(135deg, rgba(201,151,58,.85) 0 10px, rgba(255,235,190,.85) 10px 20px);
+  border-radius: 3px;
+}
+.badge {
+  display: inline-block; padding: 4px 14px; border-radius: 999px;
+  background: #F7E3B8; color: var(--red-ink); font-size: 15px;
+}
+.btn {
+  border: 0; border-radius: 999px; padding: 14px 28px; font-size: 20px;
+  background: linear-gradient(180deg, #F6D58A, var(--gold-deep)); color: #5A0E1C;
+  box-shadow: 0 6px 0 #8C6420, 0 10px 24px rgba(0,0,0,.25);
+  transition: transform .1s ease, box-shadow .1s ease, opacity .2s;
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #8C6420, 0 6px 14px rgba(0,0,0,.25); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-ghost {
+  border: 1.5px solid rgba(251,244,232,.5); background: transparent; color: var(--cream);
+  border-radius: 999px; padding: 8px 16px; font-size: 16px;
+}
+.demo-flag {
+  position: fixed; left: 12px; bottom: 12px; z-index: 50; background: #FFE08A; color: #5A0E1C;
+  padding: 6px 12px; border-radius: 999px; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.3);
+}

@@ -15,7 +15,7 @@ window.APP_CONFIG = {
   },
 
   // 2) Email Google của người điều khiển (MC / admin). Phải giống email trong firestore.rules
-  adminEmails: ["tranthin.work@gmail.com"],
+  adminEmails: ["tranthin.work@gmail.com", "communication.acfc@gmail.com"],
 
   // 3) Mã sự kiện – đổi tên nếu muốn dùng lại cho sự kiện khác (dữ liệu tách riêng)
   eventId: "xmas2026",
